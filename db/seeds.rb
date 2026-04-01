@@ -1,9 +1,20 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# db/seeds.rb
+
+# Employees seed data
+employees_data = [
+  { full_name: "John Doe", job_title: "Developer", country: "India", salary: 50000 },
+  { full_name: "Jane Smith", job_title: "Developer", country: "United States", salary: 70000 },
+  { full_name: "Alice Johnson", job_title: "Designer", country: "Germany", salary: 60000 },
+  { full_name: "Bob Brown", job_title: "Manager", country: "India", salary: 90000 },
+  { full_name: "Charlie Green", job_title: "Developer", country: "India", salary: 55000 }
+]
+
+employees_data.each do |employee_attrs|
+  Employee.find_or_create_by!(full_name: employee_attrs[:full_name]) do |employee|
+    employee.job_title = employee_attrs[:job_title]
+    employee.country   = employee_attrs[:country]
+    employee.salary    = employee_attrs[:salary]
+  end
+end
+
+puts "Seeded #{Employee.count} employees."

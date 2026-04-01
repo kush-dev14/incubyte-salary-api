@@ -18,9 +18,9 @@ Built with **TDD** and production-ready design.
 
 ```bash
 git clone https://github.com/kush0006/incubyte-salary-api
-cd salary_management
+cd incubyte-salary-api
 bundle install
-rails db:create db:migrate
+rails db:create db:migrate db:seed
 rails server
 ```
 
