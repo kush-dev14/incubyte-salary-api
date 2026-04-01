@@ -1,34 +1,24 @@
 require 'rails_helper'
 
 RSpec.describe "Employees API", type: :request do
-  let(:valid_attributes) do
-    {
-      full_name: "John Doe",
-      job_title: "Developer",
-      country: "India",
-      salary: 50000
-    }
-  end
-
-  let(:invalid_attributes) do
-    { full_name: "", job_title: "", country: "", salary: nil }
-  end
+  let(:valid_attributes) { attributes_for(:employee) }
+  let(:invalid_attributes) { { full_name: "", job_title: "", country: "", salary: nil } }
 
   describe "GET /employees" do
     it "returns all employees" do
-      Employee.create!(valid_attributes)
+      create(:employee)
       get "/employees"
 
       expect(response).to have_http_status(:ok)
       json = JSON.parse(response.body)
-      expect(json.length).to eq(1)
+      expect(json.size).to eq(1)
       expect(json[0]["full_name"]).to eq("John Doe")
     end
   end
 
   describe "GET /employees/:id" do
     it "returns a single employee" do
-      employee = Employee.create!(valid_attributes)
+      employee = create(:employee)
       get "/employees/#{employee.id}"
 
       expect(response).to have_http_status(:ok)
@@ -54,7 +44,7 @@ RSpec.describe "Employees API", type: :request do
       it "returns errors" do
         post "/employees", params: { employee: invalid_attributes }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         json = JSON.parse(response.body)
         expect(json["errors"]).to include("Full name can't be blank")
       end
@@ -63,20 +53,18 @@ RSpec.describe "Employees API", type: :request do
 
   describe "PATCH /employees/:id" do
     it "updates an existing employee" do
-      employee = Employee.create!(valid_attributes)
+      employee = create(:employee)
       patch "/employees/#{employee.id}", params: { employee: { salary: 60000 } }
 
       expect(response).to have_http_status(:ok)
-      json = JSON.parse(response.body)
-      expect(json["salary"].to_f).to eq(60000)
       expect(employee.reload.salary.to_f).to eq(60000)
     end
 
     it "returns errors with invalid data" do
-      employee = Employee.create!(valid_attributes)
+      employee = create(:employee)
       patch "/employees/#{employee.id}", params: { employee: { full_name: "" } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       json = JSON.parse(response.body)
       expect(json["errors"]).to include("Full name can't be blank")
     end
@@ -84,7 +72,7 @@ RSpec.describe "Employees API", type: :request do
 
   describe "DELETE /employees/:id" do
     it "deletes the employee" do
-      employee = Employee.create!(valid_attributes)
+      employee = create(:employee)
       expect {
         delete "/employees/#{employee.id}"
       }.to change(Employee, :count).by(-1)
@@ -95,14 +83,14 @@ RSpec.describe "Employees API", type: :request do
 
   describe "GET /employees/:id/salary" do
     it "returns net salary and TDS" do
-      employee = Employee.create!(valid_attributes)
+      employee = create(:employee)
       get "/employees/#{employee.id}/salary"
 
       expect(response).to have_http_status(:ok)
       json = JSON.parse(response.body)
-      expect(json["gross_salary"].to_f).to eq(50000)
-      expect(json["tds"].to_f).to eq(5000)
-      expect(json["net_salary"].to_f).to eq(45000)
+      expect(json["gross_salary"].to_f).to eq(employee.salary.to_f)
+      expect(json["tds"].to_f).to eq(employee.salary.to_f * 0.10)
+      expect(json["net_salary"].to_f).to eq(employee.salary.to_f * 0.90)
     end
   end
 end

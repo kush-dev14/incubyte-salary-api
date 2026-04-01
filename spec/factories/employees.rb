@@ -1,8 +1,8 @@
 FactoryBot.define do
   factory :employee do
-    full_name { "MyString" }
-    job_title { "MyString" }
-    country { "MyString" }
-    salary { "9.99" }
+    full_name { "John Doe" }
+    job_title { "Developer" }
+    country   { "India" }
+    salary    { 50000 }
   end
 end
